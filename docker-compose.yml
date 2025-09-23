@@ -5,10 +5,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    container_name: restassured_cucumber_junit4_runner
     working_dir: /app
     volumes:
       - .:/app
-    command: sh -lc "mvn install && mvn test"
-    # If you need interactive debugging:
+    command: sh -lc "mvn clean test"
     tty: true
     stdin_open: true
