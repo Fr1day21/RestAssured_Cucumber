@@ -12,7 +12,7 @@ import java.util.*;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 
-public class stepProduct {
+public class stepdefinitions {
 
     private Response response;
 
@@ -33,39 +33,6 @@ public class stepProduct {
 
             case "GET1":
                 response = given().when().get(path+storedId);
-                break;
-
-            case "POST" :
-                //Berfungsi responsePOST array didalam object
-                List<String> images = new ArrayList<>();
-                images.add(faker.internet().image());
-
-                //Response object
-                Map<String, Object> requestBodyMap = new HashMap<>();
-                requestBodyMap.put("title", faker.commerce().productName());
-                requestBodyMap.put("price", faker.number().numberBetween(100, 200));
-                requestBodyMap.put("description", faker.lorem().sentence());
-                requestBodyMap.put("categoryId", faker.number().numberBetween(1, 5));
-                requestBodyMap.put("images", images);
-
-                response = given().contentType("application/json").body(requestBodyMap).request("POST", path);
-                gettingId = response.jsonPath().getString("id");
-                break;
-
-            case "PUT" :
-                //Berfungsi responsePOST array didalam object
-                List<String> imagesPut = new ArrayList<>();
-                imagesPut.add(faker.internet().image());
-
-                //Response object
-                Map<String, Object> requestBodyMapPut = new HashMap<>();
-                requestBodyMapPut.put("title", faker.commerce().productName());
-                requestBodyMapPut.put("price", faker.number().numberBetween(100, 200));
-                requestBodyMapPut.put("description", faker.lorem().sentence());
-                requestBodyMapPut.put("categoryId", faker.number().numberBetween(1, 5));
-                requestBodyMapPut.put("images", imagesPut);
-
-                response = given().contentType("application/json").body(requestBodyMapPut).request("PUT", path+gettingId);
                 break;
 
             case "DELETE" :
@@ -131,12 +98,10 @@ public class stepProduct {
                 case "POST" :
                     response = given().contentType("application/json").body(payload).request("POST", path);
                     gettingId = response.jsonPath().getString("id");
-                    response.getBody().prettyPrint();
                     break;
 
                 case "PUT" :
                     response = given().contentType("application/json").body(payload).request("PUT", path+gettingId);
-                    response.getBody().prettyPrint();
                     break;
 
                 default:
