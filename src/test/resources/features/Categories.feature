@@ -1,5 +1,5 @@
 Feature: Category API
-  Scenario: Get all categories
+  Scenario: Get all category
     Given send "GET" request to "/api/v1/categories/"
     When response status code should be 200
     Then verification json schema "getAllCategory.json"
