@@ -18,6 +18,7 @@ public class stepdefinitions {
 
     String storedId;
     String gettingId;
+    String gettingToken;
 
     Faker faker = new Faker();
 
@@ -26,13 +27,21 @@ public class stepdefinitions {
 
 
         switch (method){
-            case "GET":
+            case "GET" :
                 response = given().when().get(path);
                 storedId = response.jsonPath().getString("id[0]");
                 break;
 
-            case "GET1":
+            case "GET1" :
                 response = given().when().get(path+storedId);
+                break;
+
+            case "GET2" :
+                response = given().when().get(path);
+                break;
+
+            case "GET3" :
+                response = given().header("Authorization", "Bearer " + gettingToken).get(path);
                 break;
 
             case "DELETE" :
@@ -90,14 +99,39 @@ public class stepdefinitions {
                         payload.put(key, faker.cat().name());
                         break;
 
+                    case "randomNameCategory" :
+                        payload.put(key, faker.commerce().material());
+                        break;
+
+                    case "randomImage" :
+                        payload.put(key, faker.internet().image());
+                        break;
+
+                    case "randomName" :
+                        payload.put(key, faker.harryPotter().character());
+                        break;
+
+                    case "randomEmail" :
+                        payload.put(key, faker.internet().emailAddress());
+                        break;
+
+                    case "randomPassword" :
+                        payload.put(key, faker.internet().password());
+                        break;
+
                     default:
-                        throw new IllegalArgumentException("Value not supported");
+                        payload.put(key, value);
                 }
             }
             switch (method){
                 case "POST" :
                     response = given().contentType("application/json").body(payload).request("POST", path);
                     gettingId = response.jsonPath().getString("id");
+                    break;
+
+                case "POST1" :
+                    response = given().contentType("application/json").body(payload).request("POST", path);
+                    gettingToken = response.jsonPath().getString("access_token");
                     break;
 
                 case "PUT" :
