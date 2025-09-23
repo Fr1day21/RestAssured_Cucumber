@@ -1,6 +1,7 @@
 package steps;
 
 import com.github.javafaker.Faker;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -84,5 +85,63 @@ public class stepProduct {
     @Then("verification json schema {string}")
     public void verification_json_schema(String jsonFile) {
         response.then().assertThat().body(matchesJsonSchemaInClasspath("schema/"+jsonFile));
+    }
+
+    @Given("send {string} request to {string} with payload")
+    public void sendRequestToWithPayload(String method, String path, DataTable dataTable) {
+        List<Map<String, String>> rows = dataTable.asMaps(String.class, String.class);
+
+        for (Map<String, String> row : rows) {
+            Map<String, Object> payload = new HashMap<>();
+
+            for (Map.Entry<String, String> entry : row.entrySet()) {
+                String key = entry.getKey();
+                String value = entry.getValue();
+
+                switch (value){
+                    case "randomTitle" :
+                        payload.put(key, faker.commerce().productName());
+                        break;
+
+                    case "randomPrice" :
+                        payload.put(key, faker.number().numberBetween(100, 200));
+                        break;
+
+                    case "randomDesc" :
+                        payload.put(key, faker.lorem().sentence());
+                        break;
+
+                    case "randomCategory" :
+                        payload.put(key, faker.number().numberBetween(11, 15));
+                        break;
+
+                    case "randomImages" :
+                        payload.put(key, Collections.singletonList(faker.internet().image()));
+                        break;
+
+                    case "updateProduct" :
+                        payload.put(key, faker.cat().name());
+                        break;
+
+                    default:
+                        throw new IllegalArgumentException("Value not supported");
+                }
+            }
+            switch (method){
+                case "POST" :
+                    response = given().contentType("application/json").body(payload).request("POST", path);
+                    gettingId = response.jsonPath().getString("id");
+                    response.getBody().prettyPrint();
+                    break;
+
+                case "PUT" :
+                    response = given().contentType("application/json").body(payload).request("PUT", path+gettingId);
+                    response.getBody().prettyPrint();
+                    break;
+
+                default:
+                    throw new IllegalArgumentException("Method not supported");
+            }
+        }
     }
 }
